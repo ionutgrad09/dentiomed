@@ -156,11 +156,26 @@ Toate cu **RLS policies** configurate!
 
 1. Push proiectul pe GitHub
 2. Conectează repo-ul la Netlify
-3. Setează Environment Variables:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-   - `SENDGRID_API_KEY` (opțional)
+3. Setează Environment Variables în **Site Settings > Environment Variables**:
+   
+   **Pentru Frontend (React/Vite):**
+   - `VITE_SUPABASE_URL` = https://your-project.supabase.co
+   - `VITE_SUPABASE_ANON_KEY` = your-anon-key
+   
+   **Pentru Backend (Netlify Functions):**
+   - `SUPABASE_URL` = https://your-project.supabase.co
+   - `SUPABASE_ANON_KEY` = your-anon-key
+   
+   **Opțional (pentru email-uri):**
+   - `SENDGRID_API_KEY` = your-sendgrid-api-key
+
 4. Deploy automat! 🎉
+
+**💡 TIP:** Ambele seturi de variabile sunt necesare - unul pentru frontend, altul pentru Netlify Functions!
+
+📖 **Pentru detalii complete despre configurarea variabilelor, vezi:**
+- 👉 **[NETLIFY_ENV_VARS.md](./NETLIFY_ENV_VARS.md)** - Ghid complet cu instrucțiuni pas-cu-pas
+- 👉 **[ENV_VARS_VISUAL_GUIDE.md](./ENV_VARS_VISUAL_GUIDE.md)** - Ghid vizual cu diagrame
 
 ## 🆘 Probleme Comune
 
