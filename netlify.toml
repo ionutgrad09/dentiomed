@@ -1,0 +1,40 @@
+# Netlify Configuration for DentioMed
+
+[build]
+  # Build command
+  command = "npm run build"
+
+  # Output directory
+  publish = "dist"
+
+  # Functions directory
+  functions = "netlify/functions"
+
+# Environment variables (configure in Netlify UI)
+# VITE_SUPABASE_URL
+# VITE_SUPABASE_ANON_KEY
+# SUPABASE_URL
+# SUPABASE_ANON_KEY
+# SENDGRID_API_KEY (optional)
+
+# Redirect all routes to index.html for client-side routing (React Router)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+  force = false
+
+# Optional: Headers for security
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Optional: Scheduled function for reminders (requires Netlify Pro)
+# Uncomment if you want automatic reminders
+# [[functions]]
+#   schedule = "@hourly"
+#   name = "send-reminder"
