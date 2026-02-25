@@ -225,10 +225,11 @@ const HomePage: React.FC = () => {
       </ParallaxSection>
 
       {/* Contact & Working Hours */}
-      <Container maxWidth="lg" sx={{ py: 8 }}>
+      <Box sx={{ py: 8, px: { xs: 2, md: 4 } }}>
         <Stack
           direction={{ xs: 'column', md: 'row' }}
           spacing={4}
+          sx={{ maxWidth: '1400px', mx: 'auto' }}
         >
           <Card sx={{ flex: 1, p: { xs: 2, sm: 3 } }}>
             <CardContent>
@@ -308,7 +309,7 @@ const HomePage: React.FC = () => {
             </CardContent>
           </Card>
         </Stack>
-      </Container>
+      </Box>
 
       {/* CTA Section */}
       <Box

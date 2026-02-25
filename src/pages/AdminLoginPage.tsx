@@ -47,58 +47,54 @@ const AdminLoginPage: React.FC = () => {
         py: 8,
       }}
     >
-      <Container maxWidth="sm">
-        <Card sx={{ p: 4 }}>
-          <Box sx={{ textAlign: 'center', mb: 4 }}>
-            <Lock sx={{ fontSize: 60, color: 'primary.main', mb: 2 }} />
-            <Typography variant="h3" sx={{ fontWeight: 700, mb: 1 }}>
-              Admin Login
-            </Typography>
-            <Typography variant="body1" color="text.secondary">
-              Conectează-te pentru a accesa panoul de administrare
-            </Typography>
-          </Box>
+      <Card sx={{ p: 4, maxWidth: 450, width: '100%' }}>
+        <Box sx={{ textAlign: 'center', mb: 4 }}>
+          <Lock sx={{ fontSize: 60, color: 'primary.main', mb: 2 }} />
+          <Typography variant="h3" sx={{ fontWeight: 700, mb: 1 }}>
+            Admin Login
+          </Typography>
+          <Typography variant="body1" color="text.secondary">
+            Conectează-te pentru a accesa panoul de administrare
+          </Typography>
+        </Box>
 
-          {error && (
-            <Alert severity="error" sx={{ mb: 3 }}>
-              {error}
-            </Alert>
-          )}
+        {error && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {error}
+          </Alert>
+        )}
 
-          <form onSubmit={handleSubmit}>
-            <TextField
-              fullWidth
-              label="Email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              sx={{ mb: 3 }}
-            />
+        <Stack component="form" onSubmit={handleSubmit} spacing={3}>
+          <TextField
+            fullWidth
+            label="Email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
 
-            <TextField
-              fullWidth
-              label="Parolă"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              sx={{ mb: 4 }}
-            />
+          <TextField
+            fullWidth
+            label="Parolă"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
 
-            <Button
-              type="submit"
-              variant="contained"
-              size="large"
-              fullWidth
-              disabled={loading}
-              sx={{ py: 2, fontSize: '1.1rem' }}
-            >
-              {loading ? <CircularProgress size={24} /> : 'Conectează-te'}
-            </Button>
-          </form>
-        </Card>
-      </Container>
+          <Button
+            type="submit"
+            variant="contained"
+            size="large"
+            fullWidth
+            disabled={loading}
+            sx={{ py: 2, fontSize: '1.1rem' }}
+          >
+            Login
+          </Button>
+        </Stack>
+      </Card>
     </Box>
   );
 };

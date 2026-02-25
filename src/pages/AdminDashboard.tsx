@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, {useState, useEffect} from 'react';
 import {
   Box,
-  Container,
   Typography,
   Button,
   Card,
@@ -37,12 +36,12 @@ import {
   Schedule,
   Message,
 } from '@mui/icons-material';
-import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
-import type { Appointment, WorkingHours, GalleryImage, GlobalMessage } from '../lib/supabase';
-import { format } from 'date-fns';
-import { ro } from 'date-fns/locale';
+import {useAuth} from '../context/AuthContext';
+import {useNavigate} from 'react-router-dom';
+import {supabase} from '../lib/supabase';
+import type {Appointment, WorkingHours, GalleryImage, GlobalMessage} from '../lib/supabase';
+import {format} from 'date-fns';
+import {ro} from 'date-fns/locale';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -50,10 +49,10 @@ interface TabPanelProps {
   value: number;
 }
 
-const TabPanel: React.FC<TabPanelProps> = ({ children, value, index }) => {
+const TabPanel: React.FC<TabPanelProps> = ({children, value, index}) => {
   return (
     <div hidden={value !== index}>
-      {value === index && <Box sx={{ py: 3 }}>{children}</Box>}
+      {value === index && <Box sx={{py: 3}}>{children}</Box>}
     </div>
   );
 };
@@ -82,7 +81,7 @@ const AdminDashboard: React.FC = () => {
   const [messageText, setMessageText] = useState('');
   const [messageActive, setMessageActive] = useState(true);
 
-  const { signOut } = useAuth();
+  const {signOut} = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -99,34 +98,34 @@ const AdminDashboard: React.FC = () => {
   };
 
   const fetchAppointments = async () => {
-    const { data } = await supabase
+    const {data} = await supabase
       .from('appointments')
       .select('*')
-      .order('appointment_date', { ascending: true });
+      .order('appointment_date', {ascending: true});
     if (data) setAppointments(data);
   };
 
   const fetchWorkingHours = async () => {
-    const { data } = await supabase
+    const {data} = await supabase
       .from('working_hours')
       .select('*')
-      .order('day_of_week', { ascending: true });
+      .order('day_of_week', {ascending: true});
     if (data) setWorkingHours(data);
   };
 
   const fetchGalleryImages = async () => {
-    const { data } = await supabase
+    const {data} = await supabase
       .from('gallery_images')
       .select('*')
-      .order('order_index', { ascending: true });
+      .order('order_index', {ascending: true});
     if (data) setGalleryImages(data);
   };
 
   const fetchGlobalMessage = async () => {
-    const { data } = await supabase
+    const {data} = await supabase
       .from('global_messages')
       .select('*')
-      .order('created_at', { ascending: false })
+      .order('created_at', {ascending: false})
       .limit(1)
       .single();
     if (data) {
@@ -139,7 +138,7 @@ const AdminDashboard: React.FC = () => {
   const handleDeleteAppointment = async (id: string) => {
     if (!confirm('Sigur doriți să ștergeți această programare?')) return;
 
-    const { error } = await supabase.from('appointments').delete().eq('id', id);
+    const {error} = await supabase.from('appointments').delete().eq('id', id);
     if (error) {
       setError('Eroare la ștergerea programării');
     } else {
@@ -151,7 +150,7 @@ const AdminDashboard: React.FC = () => {
   const handleSaveWorkingHours = async () => {
     if (!selectedDay) return;
 
-    const { error } = await supabase
+    const {error} = await supabase
       .from('working_hours')
       .update({
         start_time: startTime,
@@ -183,7 +182,7 @@ const AdminDashboard: React.FC = () => {
       const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
       const filePath = `gallery/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage
+      const {error: uploadError} = await supabase.storage
         .from('images')
         .upload(filePath, imageFile);
 
@@ -195,7 +194,7 @@ const AdminDashboard: React.FC = () => {
       }
 
       // Get public URL
-      const { data: { publicUrl } } = supabase.storage
+      const {data: {publicUrl}} = supabase.storage
         .from('images')
         .getPublicUrl(filePath);
 
@@ -204,7 +203,7 @@ const AdminDashboard: React.FC = () => {
         ? Math.max(...galleryImages.map(img => img.order_index))
         : 0;
 
-      const { error: dbError } = await supabase.from('gallery_images').insert([
+      const {error: dbError} = await supabase.from('gallery_images').insert([
         {
           url: publicUrl,
           title: imageTitle || imageFile.name,
@@ -253,7 +252,7 @@ const AdminDashboard: React.FC = () => {
     }
 
     // Delete from database
-    const { error } = await supabase.from('gallery_images').delete().eq('id', id);
+    const {error} = await supabase.from('gallery_images').delete().eq('id', id);
 
     if (error) {
       setError('Eroare la ștergerea imaginii');
@@ -265,7 +264,7 @@ const AdminDashboard: React.FC = () => {
 
   const handleSaveMessage = async () => {
     if (globalMessage) {
-      const { error } = await supabase
+      const {error} = await supabase
         .from('global_messages')
         .update({
           message: messageText,
@@ -280,7 +279,7 @@ const AdminDashboard: React.FC = () => {
         fetchGlobalMessage();
       }
     } else {
-      const { error } = await supabase.from('global_messages').insert([
+      const {error} = await supabase.from('global_messages').insert([
         {
           message: messageText,
           is_active: messageActive,
@@ -307,360 +306,357 @@ const AdminDashboard: React.FC = () => {
   };
 
   return (
-    <Box sx={{ backgroundColor: '#f5f5f5', minHeight: '100vh', py: 4 }}>
-      <Container maxWidth="xl">
-        {/* Header */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-          <Typography variant="h3" sx={{ fontWeight: 700 }}>
-            Panou Administrare
-          </Typography>
-          <Button
-            variant="outlined"
-            startIcon={<Logout />}
-            onClick={handleLogout}
-            color="error"
-          >
-            Logout
-          </Button>
-        </Box>
+    <Box sx={{backgroundColor: '#f5f5f5', minHeight: '100vh', py: 4, px: {xs: 2, md: 4}}}>
+      {/* Header */}
+      <Box sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4}}>
+        <Typography variant="h3" sx={{fontWeight: 700}}>
+          Panou Administrare
+        </Typography>
+        <Button
+          variant="outlined"
+          startIcon={<Logout/>}
+          onClick={handleLogout}
+          color="error"
+        >
+          Logout
+        </Button>
+      </Box>
 
-        {/* Alerts */}
-        {success && (
-          <Alert severity="success" sx={{ mb: 3 }} onClose={() => setSuccess('')}>
-            {success}
-          </Alert>
-        )}
-        {error && (
-          <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError('')}>
-            {error}
-          </Alert>
-        )}
+      {/* Alerts */}
+      {success && (
+        <Alert severity="success" sx={{mb: 3}} onClose={() => setSuccess('')}>
+          {success}
+        </Alert>
+      )}
+      {error && (
+        <Alert severity="error" sx={{mb: 3}} onClose={() => setError('')}>
+          {error}
+        </Alert>
+      )}
 
-        {/* Tabs */}
-        <Card sx={{ mb: 3 }}>
-          <Tabs
-            value={tabValue}
-            onChange={(_, newValue) => setTabValue(newValue)}
-            variant="scrollable"
-            scrollButtons="auto"
-          >
-            <Tab icon={<CalendarMonth />} label="Programări" />
-            <Tab icon={<Schedule />} label="Program Lucru" />
-            <Tab icon={<ImageIcon />} label="Galerie" />
-            <Tab icon={<Message />} label="Mesaj Global" />
-          </Tabs>
+      {/* Tabs */}
+      <Card sx={{mb: 3}}>
+        <Tabs
+          value={tabValue}
+          onChange={(_, newValue) => setTabValue(newValue)}
+          variant="scrollable"
+          scrollButtons="auto"
+        >
+          <Tab icon={<CalendarMonth/>} label="Programări"/>
+          <Tab icon={<Schedule/>} label="Program Lucru"/>
+          <Tab icon={<ImageIcon/>} label="Galerie"/>
+          <Tab icon={<Message/>} label="Mesaj Global"/>
+        </Tabs>
+      </Card>
+
+      {/* Appointments Tab */}
+      <TabPanel value={tabValue} index={0}>
+        <Card>
+          <CardContent>
+            <Typography variant="h5" sx={{mb: 3, fontWeight: 600}}>
+              Toate Programările
+            </Typography>
+            <TableContainer>
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell><strong>Nume</strong></TableCell>
+                    <TableCell><strong>Email</strong></TableCell>
+                    <TableCell><strong>Telefon</strong></TableCell>
+                    <TableCell><strong>Data</strong></TableCell>
+                    <TableCell><strong>Motiv</strong></TableCell>
+                    <TableCell><strong>Acțiuni</strong></TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {appointments.map((apt) => (
+                    <TableRow key={apt.id}>
+                      <TableCell>{apt.name}</TableCell>
+                      <TableCell>{apt.email}</TableCell>
+                      <TableCell>{apt.phone}</TableCell>
+                      <TableCell>
+                        {format(new Date(apt.appointment_date), 'dd MMMM yyyy, HH:mm', {locale: ro})}
+                      </TableCell>
+                      <TableCell>{apt.reason}</TableCell>
+                      <TableCell>
+                        <IconButton
+                          color="error"
+                          onClick={() => handleDeleteAppointment(apt.id)}
+                        >
+                          <Delete/>
+                        </IconButton>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {appointments.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={6} align="center">
+                        Nu există programări
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </CardContent>
         </Card>
+      </TabPanel>
 
-        {/* Appointments Tab */}
-        <TabPanel value={tabValue} index={0}>
-          <Card>
-            <CardContent>
-              <Typography variant="h5" sx={{ mb: 3, fontWeight: 600 }}>
-                Toate Programările
-              </Typography>
-              <TableContainer>
-                <Table>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell><strong>Nume</strong></TableCell>
-                      <TableCell><strong>Email</strong></TableCell>
-                      <TableCell><strong>Telefon</strong></TableCell>
-                      <TableCell><strong>Data</strong></TableCell>
-                      <TableCell><strong>Motiv</strong></TableCell>
-                      <TableCell><strong>Acțiuni</strong></TableCell>
+      {/* Working Hours Tab */}
+      <TabPanel value={tabValue} index={1}>
+        <Card>
+          <CardContent>
+            <Typography variant="h5" sx={{mb: 3, fontWeight: 600}}>
+              Program de Lucru
+            </Typography>
+            <TableContainer>
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell><strong>Zi</strong></TableCell>
+                    <TableCell><strong>Program</strong></TableCell>
+                    <TableCell><strong>Status</strong></TableCell>
+                    <TableCell><strong>Acțiuni</strong></TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {workingHours.map((wh) => (
+                    <TableRow key={wh.id}>
+                      <TableCell>{getDayName(wh.day_of_week)}</TableCell>
+                      <TableCell>
+                        {wh.is_closed ? '-' : `${wh.start_time} - ${wh.end_time}`}
+                      </TableCell>
+                      <TableCell>
+                        <Chip
+                          label={wh.is_closed ? 'Închis' : 'Deschis'}
+                          color={wh.is_closed ? 'error' : 'success'}
+                          size="small"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <IconButton
+                          color="primary"
+                          onClick={() => {
+                            setSelectedDay(wh);
+                            setStartTime(wh.start_time);
+                            setEndTime(wh.end_time);
+                            setIsClosed(wh.is_closed);
+                            setWorkHoursDialog(true);
+                          }}
+                        >
+                          <Edit/>
+                        </IconButton>
+                      </TableCell>
                     </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {appointments.map((apt) => (
-                      <TableRow key={apt.id}>
-                        <TableCell>{apt.name}</TableCell>
-                        <TableCell>{apt.email}</TableCell>
-                        <TableCell>{apt.phone}</TableCell>
-                        <TableCell>
-                          {format(new Date(apt.appointment_date), 'dd MMMM yyyy, HH:mm', { locale: ro })}
-                        </TableCell>
-                        <TableCell>{apt.reason}</TableCell>
-                        <TableCell>
-                          <IconButton
-                            color="error"
-                            onClick={() => handleDeleteAppointment(apt.id)}
-                          >
-                            <Delete />
-                          </IconButton>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                    {appointments.length === 0 && (
-                      <TableRow>
-                        <TableCell colSpan={6} align="center">
-                          Nu există programări
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </CardContent>
-          </Card>
-        </TabPanel>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </CardContent>
+        </Card>
+      </TabPanel>
 
-        {/* Working Hours Tab */}
-        <TabPanel value={tabValue} index={1}>
-          <Card>
-            <CardContent>
-              <Typography variant="h5" sx={{ mb: 3, fontWeight: 600 }}>
-                Program de Lucru
+      {/* Gallery Tab */}
+      <TabPanel value={tabValue} index={2}>
+        <Card>
+          <CardContent>
+            <Box sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3}}>
+              <Typography variant="h5" sx={{fontWeight: 600}}>
+                Galerie Imagini
               </Typography>
-              <TableContainer>
-                <Table>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell><strong>Zi</strong></TableCell>
-                      <TableCell><strong>Program</strong></TableCell>
-                      <TableCell><strong>Status</strong></TableCell>
-                      <TableCell><strong>Acțiuni</strong></TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {workingHours.map((wh) => (
-                      <TableRow key={wh.id}>
-                        <TableCell>{getDayName(wh.day_of_week)}</TableCell>
-                        <TableCell>
-                          {wh.is_closed ? '-' : `${wh.start_time} - ${wh.end_time}`}
-                        </TableCell>
-                        <TableCell>
-                          <Chip
-                            label={wh.is_closed ? 'Închis' : 'Deschis'}
-                            color={wh.is_closed ? 'error' : 'success'}
-                            size="small"
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <IconButton
-                            color="primary"
-                            onClick={() => {
-                              setSelectedDay(wh);
-                              setStartTime(wh.start_time);
-                              setEndTime(wh.end_time);
-                              setIsClosed(wh.is_closed);
-                              setWorkHoursDialog(true);
-                            }}
-                          >
-                            <Edit />
-                          </IconButton>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </CardContent>
-          </Card>
-        </TabPanel>
-
-        {/* Gallery Tab */}
-        <TabPanel value={tabValue} index={2}>
-          <Card>
-            <CardContent>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                <Typography variant="h5" sx={{ fontWeight: 600 }}>
-                  Galerie Imagini
-                </Typography>
-                <Button
-                  variant="contained"
-                  startIcon={<Add />}
-                  onClick={() => setImageDialog(true)}
-                >
-                  Adaugă Imagine
-                </Button>
-              </Box>
-              <Stack
-                spacing={0}
-                sx={{
-                  display: 'grid',
-                  gridTemplateColumns: {
-                    xs: '1fr',
-                    sm: 'repeat(2, 1fr)',
-                    md: 'repeat(3, 1fr)',
-                  },
-                  gap: 3,
-                }}
-              >
-                {galleryImages.map((img) => (
-                  <Card key={img.id}>
-                    <Box
-                      component="img"
-                      src={img.url}
-                      alt={img.title}
-                      sx={{
-                        width: '100%',
-                        height: 200,
-                        objectFit: 'cover',
-                      }}
-                    />
-                    <CardContent>
-                      <Typography variant="body2" gutterBottom>
-                        {img.title}
-                      </Typography>
-                      <Button
-                        variant="outlined"
-                        color="error"
-                        size="small"
-                        startIcon={<Delete />}
-                        onClick={() => handleDeleteImage(img.id)}
-                        fullWidth
-                      >
-                        Șterge
-                      </Button>
-                    </CardContent>
-                  </Card>
-                ))}
-              </Stack>
-            </CardContent>
-          </Card>
-        </TabPanel>
-
-        {/* Global Message Tab */}
-        <TabPanel value={tabValue} index={4}>
-          <Card>
-            <CardContent>
-              <Typography variant="h5" sx={{ mb: 3, fontWeight: 600 }}>
-                Mesaj Global (Banner)
-              </Typography>
-              <Box sx={{ mb: 3 }}>
-                <TextField
-                  fullWidth
-                  label="Mesaj"
-                  multiline
-                  rows={3}
-                  value={messageText}
-                  onChange={(e) => setMessageText(e.target.value)}
-                  sx={{ mb: 2 }}
-                />
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={messageActive}
-                      onChange={(e) => setMessageActive(e.target.checked)}
-                    />
-                  }
-                  label="Mesaj activ (vizibil pe site)"
-                />
-              </Box>
               <Button
                 variant="contained"
-                onClick={handleSaveMessage}
-                size="large"
+                startIcon={<Add/>}
+                onClick={() => setImageDialog(true)}
               >
-                Salvează Mesaj
+                Adaugă Imagine
               </Button>
-            </CardContent>
-          </Card>
-        </TabPanel>
-
-        {/* Working Hours Dialog */}
-        <Dialog open={workHoursDialog} onClose={() => setWorkHoursDialog(false)} maxWidth="sm" fullWidth>
-          <DialogTitle>
-            Editează Program - {selectedDay && getDayName(selectedDay.day_of_week)}
-          </DialogTitle>
-          <DialogContent>
-            <Box sx={{ pt: 2 }}>
+            </Box>
+            <Stack
+              spacing={0}
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: {
+                  xs: '1fr',
+                  sm: 'repeat(2, 1fr)',
+                  md: 'repeat(3, 1fr)',
+                },
+                gap: 3,
+              }}
+            >
+              {galleryImages.map((img) => (
+                <Card key={img.id}>
+                  <Box
+                    component="img"
+                    src={img.url}
+                    alt={img.title}
+                    sx={{
+                      width: '100%',
+                      height: 200,
+                      objectFit: 'cover',
+                    }}
+                  />
+                  <CardContent>
+                    <Typography variant="body2" gutterBottom>
+                      {img.title}
+                    </Typography>
+                    <Button
+                      variant="outlined"
+                      color="error"
+                      size="small"
+                      startIcon={<Delete/>}
+                      onClick={() => handleDeleteImage(img.id)}
+                      fullWidth
+                    >
+                      Șterge
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </Stack>
+          </CardContent>
+        </Card>
+      </TabPanel>
+      {/* Global Message Tab */}
+      <TabPanel value={tabValue} index={3}>
+        <Card>
+          <CardContent>
+            <Typography variant="h5" sx={{mb: 3, fontWeight: 600}}>
+              Mesaj Global (Banner)
+            </Typography>
+            <Box sx={{mb: 3}}>
+              <TextField
+                fullWidth
+                label="Mesaj"
+                multiline
+                rows={3}
+                value={messageText}
+                onChange={(e) => setMessageText(e.target.value)}
+                sx={{mb: 2}}
+              />
               <FormControlLabel
                 control={
                   <Switch
-                    checked={isClosed}
-                    onChange={(e) => setIsClosed(e.target.checked)}
+                    checked={messageActive}
+                    onChange={(e) => setMessageActive(e.target.checked)}
                   />
                 }
-                label="Cabinet închis"
-                sx={{ mb: 3 }}
-              />
-              {!isClosed && (
-                <Stack direction="row" spacing={2}>
-                  <TextField
-                    fullWidth
-                    label="Ora început"
-                    type="time"
-                    value={startTime}
-                    onChange={(e) => setStartTime(e.target.value)}
-                    slotProps={{ inputLabel: { shrink: true } }}
-                  />
-                  <TextField
-                    fullWidth
-                    label="Ora sfârșit"
-                    type="time"
-                    value={endTime}
-                    onChange={(e) => setEndTime(e.target.value)}
-                    slotProps={{ inputLabel: { shrink: true } }}
-                  />
-                </Stack>
-              )}
-            </Box>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setWorkHoursDialog(false)}>Anulează</Button>
-            <Button onClick={handleSaveWorkingHours} variant="contained">
-              Salvează
-            </Button>
-          </DialogActions>
-        </Dialog>
-
-        {/* Image Upload Dialog */}
-        <Dialog open={imageDialog} onClose={() => setImageDialog(false)} maxWidth="sm" fullWidth>
-          <DialogTitle>Adaugă Imagine Nouă</DialogTitle>
-          <DialogContent>
-            <Box sx={{ pt: 2 }}>
-              <Button
-                variant="outlined"
-                component="label"
-                fullWidth
-                sx={{ mb: 2, py: 2 }}
-              >
-                {imageFile ? imageFile.name : 'Selectează Imagine (JPG, PNG)'}
-                <input
-                  type="file"
-                  hidden
-                  accept="image/png,image/jpeg,image/jpg"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      setImageFile(file);
-                    }
-                  }}
-                />
-              </Button>
-              {imageFile && (
-                <Alert severity="info" sx={{ mb: 2 }}>
-                  Fișier selectat: {imageFile.name} ({(imageFile.size / 1024 / 1024).toFixed(2)} MB)
-                </Alert>
-              )}
-              <TextField
-                fullWidth
-                label="Titlu (opțional)"
-                value={imageTitle}
-                onChange={(e) => setImageTitle(e.target.value)}
-                placeholder="Descriere imagine..."
+                label="Mesaj activ (vizibil pe site)"
               />
             </Box>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => {
-              setImageDialog(false);
-              setImageFile(null);
-              setImageTitle('');
-            }}>
-              Anulează
-            </Button>
             <Button
-              onClick={handleAddImage}
               variant="contained"
-              disabled={!imageFile || uploading}
+              onClick={handleSaveMessage}
+              size="large"
             >
-              {uploading ? <CircularProgress size={24} /> : 'Încarcă'}
+              Salvează Mesaj
             </Button>
-          </DialogActions>
-        </Dialog>
-      </Container>
+          </CardContent>
+        </Card>
+      </TabPanel>
+
+      {/* Working Hours Dialog */}
+      <Dialog open={workHoursDialog} onClose={() => setWorkHoursDialog(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>
+          Editează Program - {selectedDay && getDayName(selectedDay.day_of_week)}
+        </DialogTitle>
+        <DialogContent>
+          <Box sx={{pt: 2}}>
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={isClosed}
+                  onChange={(e) => setIsClosed(e.target.checked)}
+                />
+              }
+              label="Cabinet închis"
+              sx={{mb: 3}}
+            />
+            {!isClosed && (
+              <Stack direction="row" spacing={2}>
+                <TextField
+                  fullWidth
+                  label="Ora început"
+                  type="time"
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  slotProps={{inputLabel: {shrink: true}}}
+                />
+                <TextField
+                  fullWidth
+                  label="Ora sfârșit"
+                  type="time"
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                  slotProps={{inputLabel: {shrink: true}}}
+                />
+              </Stack>
+            )}
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setWorkHoursDialog(false)}>Anulează</Button>
+          <Button onClick={handleSaveWorkingHours} variant="contained">
+            Salvează
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Image Upload Dialog */}
+      <Dialog open={imageDialog} onClose={() => setImageDialog(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Adaugă Imagine Nouă</DialogTitle>
+        <DialogContent>
+          <Box sx={{pt: 2}}>
+            <Button
+              variant="outlined"
+              component="label"
+              fullWidth
+              sx={{mb: 2, py: 2}}
+            >
+              {imageFile ? imageFile.name : 'Selectează Imagine (JPG, PNG)'}
+              <input
+                type="file"
+                hidden
+                accept="image/png,image/jpeg,image/jpg"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    setImageFile(file);
+                  }
+                }}
+              />
+            </Button>
+            {imageFile && (
+              <Alert severity="info" sx={{mb: 2}}>
+                Fișier selectat: {imageFile.name} ({(imageFile.size / 1024 / 1024).toFixed(2)} MB)
+              </Alert>
+            )}
+            <TextField
+              fullWidth
+              label="Titlu (opțional)"
+              value={imageTitle}
+              onChange={(e) => setImageTitle(e.target.value)}
+              placeholder="Descriere imagine..."
+            />
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => {
+            setImageDialog(false);
+            setImageFile(null);
+            setImageTitle('');
+          }}>
+            Anulează
+          </Button>
+          <Button
+            onClick={handleAddImage}
+            variant="contained"
+            disabled={!imageFile || uploading}
+          >
+            {uploading ? <CircularProgress size={24}/> : 'Încarcă'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };
