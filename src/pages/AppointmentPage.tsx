@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   Box,
-  Container,
   Typography,
   TextField,
   Button,
@@ -14,10 +13,13 @@ import {
   Select,
   MenuItem,
 } from '@mui/material';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { DateCalendar } from '@mui/x-date-pickers/DateCalendar';
 import { CalendarMonth, CheckCircle } from '@mui/icons-material';
 import { supabase } from '../lib/supabase';
 import type { WorkingHours } from '../lib/supabase';
-import { format, addDays, parse, isBefore } from 'date-fns';
+import { format, addDays, parse, isBefore, startOfDay } from 'date-fns';
 import { ro } from 'date-fns/locale';
 
 const AppointmentPage: React.FC = () => {
@@ -25,7 +27,7 @@ const AppointmentPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [reason, setReason] = useState('');
-  const [selectedDate, setSelectedDate] = useState('');
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedTime, setSelectedTime] = useState('');
   const [availableSlots, setAvailableSlots] = useState<string[]>([]);
   const [workingHours, setWorkingHours] = useState<WorkingHours[]>([]);
@@ -39,7 +41,7 @@ const AppointmentPage: React.FC = () => {
 
   useEffect(() => {
     if (selectedDate) {
-      fetchAvailableSlots(selectedDate);
+      fetchAvailableSlots(format(selectedDate, 'yyyy-MM-dd'));
     }
   }, [selectedDate]);
 
@@ -68,7 +70,7 @@ const AppointmentPage: React.FC = () => {
     let currentTime = startTime;
     while (isBefore(currentTime, endTime)) {
       slots.push(format(currentTime, 'HH:mm'));
-      currentTime = new Date(currentTime.getTime() + 30 * 60000); // Add 30 minutes
+      currentTime = new Date(currentTime.getTime() + 30 * 60000);
     }
 
     // Fetch already booked appointments
@@ -86,6 +88,29 @@ const AppointmentPage: React.FC = () => {
     setAvailableSlots(available);
   };
 
+  const shouldDisableDate = (date: Date) => {
+    // Disable date în trecut
+    if (isBefore(startOfDay(date), startOfDay(new Date()))) {
+      return true;
+    }
+
+    // Disable date peste 30 zile
+    const maxDate = addDays(new Date(), 30);
+    if (date > maxDate) {
+      return true;
+    }
+
+    const dayOfWeek = date.getDay();
+    const workHours = workingHours.find((wh) => wh.day_of_week === dayOfWeek);
+
+    // Disable dacă cabinetul e închis
+    if (!workHours || workHours.is_closed) {
+      return true;
+    }
+
+    return false;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -97,7 +122,8 @@ const AppointmentPage: React.FC = () => {
       return;
     }
 
-    const appointmentDateTime = `${selectedDate}T${selectedTime}:00`;
+    const dateStr = format(selectedDate, 'yyyy-MM-dd');
+    const appointmentDateTime = `${dateStr}T${selectedTime}:00`;
 
     // Check if slot is still available
     const { data: existing } = await supabase
@@ -109,7 +135,7 @@ const AppointmentPage: React.FC = () => {
     if (existing) {
       setError('Acest slot a fost deja rezervat. Vă rugăm selectați alt slot.');
       setLoading(false);
-      fetchAvailableSlots(selectedDate);
+      fetchAvailableSlots(dateStr);
       return;
     }
 
@@ -139,24 +165,14 @@ const AppointmentPage: React.FC = () => {
     setEmail('');
     setPhone('');
     setReason('');
-    setSelectedDate('');
+    setSelectedDate(null);
     setSelectedTime('');
-  };
-
-  // Generate next 30 days for date selection
-  const getAvailableDates = () => {
-    const dates: string[] = [];
-    for (let i = 0; i < 30; i++) {
-      const date = addDays(new Date(), i);
-      dates.push(format(date, 'yyyy-MM-dd'));
-    }
-    return dates;
   };
 
   if (success) {
     return (
-      <Container maxWidth="md" sx={{ py: 8 }}>
-        <Card sx={{ textAlign: 'center', p: 6 }}>
+      <Box sx={{ py: 8, px: { xs: 2, md: 4 }, minHeight: '100vh', backgroundColor: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Card sx={{ textAlign: 'center', p: 6, maxWidth: 600 }}>
           <CheckCircle sx={{ fontSize: 80, color: 'success.main', mb: 3 }} />
           <Typography variant="h3" sx={{ mb: 2, fontWeight: 700 }}>
             Programare confirmată!
@@ -172,13 +188,13 @@ const AppointmentPage: React.FC = () => {
             Programare nouă
           </Button>
         </Card>
-      </Container>
+      </Box>
     );
   }
 
   return (
-    <Box sx={{ backgroundColor: '#f5f5f5', minHeight: '100vh', py: 8 }}>
-      <Container maxWidth="md">
+    <Box sx={{ backgroundColor: '#f5f5f5', minHeight: '100vh', py: 8, px: { xs: 2, md: 4 } }}>
+      <Box sx={{ maxWidth: '1200px', mx: 'auto' }}>
         <Card sx={{ p: { xs: 2, sm: 4 } }}>
           <Box sx={{ textAlign: 'center', mb: 4 }}>
             <CalendarMonth sx={{ fontSize: 60, color: 'primary.main', mb: 2 }} />
@@ -229,39 +245,48 @@ const AppointmentPage: React.FC = () => {
               </Stack>
 
               <Stack
-                direction={{ xs: 'column', sm: 'row' }}
+                direction={{ xs: 'column', md: 'row' }}
                 spacing={3}
+                sx={{ alignItems: { md: 'flex-start' } }}
               >
-                <FormControl fullWidth required>
-                  <InputLabel>Selectează data</InputLabel>
-                  <Select
-                    value={selectedDate}
-                    label="Selectează data"
-                    onChange={(e) => {
-                      setSelectedDate(e.target.value);
-                      setSelectedTime('');
-                    }}
-                  >
-                    {getAvailableDates().map((date) => {
-                      const dayOfWeek = new Date(date).getDay();
-                      const workHours = workingHours.find((wh) => wh.day_of_week === dayOfWeek);
-                      const isWorkDay = workHours && !workHours.is_closed;
+                <Box sx={{ flex: 1, width: '100%' }}>
+                  <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 600 }}>
+                    Selectează data *
+                  </Typography>
+                  <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={ro}>
+                    <DateCalendar
+                      value={selectedDate}
+                      onChange={(newDate: Date | null) => {
+                        setSelectedDate(newDate);
+                        setSelectedTime('');
+                      }}
+                      shouldDisableDate={shouldDisableDate}
+                      minDate={new Date()}
+                      maxDate={addDays(new Date(), 30)}
+                      sx={{
+                        width: '100%',
+                        maxWidth: '100%',
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        borderRadius: 2,
+                        '& .MuiPickersDay-root': {
+                          borderRadius: 2,
+                          fontSize: '0.95rem',
+                        },
+                        '& .Mui-selected': {
+                          backgroundColor: 'primary.main',
+                          fontWeight: 600,
+                        },
+                        '& .MuiPickersDay-today': {
+                          border: '2px solid',
+                          borderColor: 'primary.main',
+                        },
+                      }}
+                    />
+                  </LocalizationProvider>
+                </Box>
 
-                      return (
-                        <MenuItem
-                          key={date}
-                          value={date}
-                          disabled={!isWorkDay}
-                        >
-                          {format(new Date(date), 'dd MMMM yyyy (EEEE)', { locale: ro })}
-                          {!isWorkDay && ' - Închis'}
-                        </MenuItem>
-                      );
-                    })}
-                  </Select>
-                </FormControl>
-
-                <FormControl fullWidth required disabled={!selectedDate}>
+                <FormControl fullWidth required disabled={!selectedDate} sx={{ flex: 1 }}>
                   <InputLabel>Selectează ora</InputLabel>
                   <Select
                     value={selectedTime}
@@ -304,7 +329,7 @@ const AppointmentPage: React.FC = () => {
             </Stack>
           </form>
         </Card>
-      </Container>
+      </Box>
     </Box>
   );
 };

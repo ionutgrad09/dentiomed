@@ -24,7 +24,8 @@ import {
   Tabs,
   Tab,
   Chip,
-  Stack
+  Stack,
+  CircularProgress,
 } from '@mui/material';
 import {
   Delete,
@@ -75,8 +76,9 @@ const AdminDashboard: React.FC = () => {
   const [startTime, setStartTime] = useState('09:00');
   const [endTime, setEndTime] = useState('18:00');
   const [isClosed, setIsClosed] = useState(false);
-  const [imageUrl, setImageUrl] = useState('');
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageTitle, setImageTitle] = useState('');
+  const [uploading, setUploading] = useState(false);
   const [messageText, setMessageText] = useState('');
   const [messageActive, setMessageActive] = useState(true);
 
@@ -168,35 +170,91 @@ const AdminDashboard: React.FC = () => {
   };
 
   const handleAddImage = async () => {
-    if (!imageUrl) return;
+    if (!imageFile) {
+      setError('Vă rugăm selectați o imagine');
+      return;
+    }
 
-    const maxOrder = galleryImages.length > 0
-      ? Math.max(...galleryImages.map(img => img.order_index))
-      : 0;
+    setUploading(true);
 
-    const { error } = await supabase.from('gallery_images').insert([
-      {
-        url: imageUrl,
-        title: imageTitle,
-        order_index: maxOrder + 1,
-      },
-    ]);
+    try {
+      // Upload image to Supabase Storage
+      const fileExt = imageFile.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
+      const filePath = `gallery/${fileName}`;
 
-    if (error) {
-      setError('Eroare la adăugarea imaginii');
-    } else {
+      const { error: uploadError } = await supabase.storage
+        .from('images')
+        .upload(filePath, imageFile);
+
+      if (uploadError) {
+        console.error('Upload error:', uploadError);
+        setError('Eroare la încărcarea imaginii. Asigurați-vă că bucket-ul "images" există în Supabase Storage.');
+        setUploading(false);
+        return;
+      }
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('images')
+        .getPublicUrl(filePath);
+
+      // Save to database
+      const maxOrder = galleryImages.length > 0
+        ? Math.max(...galleryImages.map(img => img.order_index))
+        : 0;
+
+      const { error: dbError } = await supabase.from('gallery_images').insert([
+        {
+          url: publicUrl,
+          title: imageTitle || imageFile.name,
+          order_index: maxOrder + 1,
+        },
+      ]);
+
+      if (dbError) {
+        setError('Eroare la salvarea imaginii în baza de date');
+        setUploading(false);
+        return;
+      }
+
       setSuccess('Imagine adăugată cu succes');
       setImageDialog(false);
-      setImageUrl('');
+      setImageFile(null);
       setImageTitle('');
       fetchGalleryImages();
+    } catch (err) {
+      console.error('Error:', err);
+      setError('Eroare la adăugarea imaginii');
     }
+
+    setUploading(false);
   };
 
   const handleDeleteImage = async (id: string) => {
     if (!confirm('Sigur doriți să ștergeți această imagine?')) return;
 
+    // Get image data first to extract storage path
+    const image = galleryImages.find(img => img.id === id);
+
+    if (image) {
+      // Extract file path from public URL
+      // URL format: https://xxx.supabase.co/storage/v1/object/public/images/gallery/filename.jpg
+      const urlParts = image.url.split('/');
+      const bucketIndex = urlParts.indexOf('images');
+      if (bucketIndex !== -1) {
+        const filePath = urlParts.slice(bucketIndex + 1).join('/');
+
+        // Delete from storage
+        await supabase.storage
+          .from('images')
+          .remove([filePath]);
+      }
+    }
+
+    // Delete from database
     const { error } = await supabase.from('gallery_images').delete().eq('id', id);
+
     if (error) {
       setError('Eroare la ștergerea imaginii');
     } else {
@@ -547,31 +605,58 @@ const AdminDashboard: React.FC = () => {
           </DialogActions>
         </Dialog>
 
-        {/* Image Dialog */}
+        {/* Image Upload Dialog */}
         <Dialog open={imageDialog} onClose={() => setImageDialog(false)} maxWidth="sm" fullWidth>
           <DialogTitle>Adaugă Imagine Nouă</DialogTitle>
           <DialogContent>
             <Box sx={{ pt: 2 }}>
-              <TextField
+              <Button
+                variant="outlined"
+                component="label"
                 fullWidth
-                label="URL Imagine"
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                sx={{ mb: 2 }}
-                placeholder="https://example.com/image.jpg"
-              />
+                sx={{ mb: 2, py: 2 }}
+              >
+                {imageFile ? imageFile.name : 'Selectează Imagine (JPG, PNG)'}
+                <input
+                  type="file"
+                  hidden
+                  accept="image/png,image/jpeg,image/jpg"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      setImageFile(file);
+                    }
+                  }}
+                />
+              </Button>
+              {imageFile && (
+                <Alert severity="info" sx={{ mb: 2 }}>
+                  Fișier selectat: {imageFile.name} ({(imageFile.size / 1024 / 1024).toFixed(2)} MB)
+                </Alert>
+              )}
               <TextField
                 fullWidth
                 label="Titlu (opțional)"
                 value={imageTitle}
                 onChange={(e) => setImageTitle(e.target.value)}
+                placeholder="Descriere imagine..."
               />
             </Box>
           </DialogContent>
           <DialogActions>
-            <Button onClick={() => setImageDialog(false)}>Anulează</Button>
-            <Button onClick={handleAddImage} variant="contained">
-              Adaugă
+            <Button onClick={() => {
+              setImageDialog(false);
+              setImageFile(null);
+              setImageTitle('');
+            }}>
+              Anulează
+            </Button>
+            <Button
+              onClick={handleAddImage}
+              variant="contained"
+              disabled={!imageFile || uploading}
+            >
+              {uploading ? <CircularProgress size={24} /> : 'Încarcă'}
             </Button>
           </DialogActions>
         </Dialog>

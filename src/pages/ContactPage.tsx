@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Box,
-  Container,
   Typography,
   TextField,
   Button,
@@ -55,14 +54,15 @@ const ContactPage: React.FC = () => {
   };
 
   return (
-    <Box sx={{ backgroundColor: '#f5f5f5', minHeight: '100vh', py: 8 }}>
-      <Container maxWidth="lg">
+    <Box sx={{ backgroundColor: '#f5f5f5', minHeight: '100vh', py: 8, px: { xs: 2, md: 4 } }}>
+      <Box sx={{ maxWidth: '1400px', mx: 'auto' }}>
         <Typography
           variant="h2"
           textAlign="center"
           sx={{
             mb: 6,
             fontWeight: 700,
+            fontSize: { xs: '2rem', sm: '2.5rem', md: '3rem' },
             background: 'linear-gradient(45deg, #1976d2, #00bcd4)',
             backgroundClip: 'text',
             WebkitBackgroundClip: 'text',
@@ -212,7 +212,7 @@ const ContactPage: React.FC = () => {
             </Box>
           </Card>
         </Stack>
-      </Container>
+      </Box>
     </Box>
   );
 };

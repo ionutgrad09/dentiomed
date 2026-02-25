@@ -40,8 +40,12 @@ const HomePage: React.FC = () => {
       .from('global_messages')
       .select('*')
       .eq('is_active', true)
-      .single();
-    if (data) setGlobalMessage(data);
+      .order('created_at', { ascending: false })
+      .limit(1);
+
+    if (data && data.length > 0) {
+      setGlobalMessage(data[0]);
+    }
   };
 
   const fetchWorkingHours = async () => {
@@ -312,10 +316,11 @@ const HomePage: React.FC = () => {
           backgroundColor: 'primary.main',
           color: 'white',
           py: 8,
+          px: { xs: 2, md: 4 },
           textAlign: 'center',
         }}
       >
-        <Container maxWidth="md">
+        <Box sx={{ maxWidth: '1200px', mx: 'auto' }}>
           <Typography variant="h3" sx={{ mb: 3, fontWeight: 700, fontSize: { xs: '1.8rem', md: '2.5rem' } }}>
             Gata să îți transformi zâmbetul?
           </Typography>
@@ -339,7 +344,7 @@ const HomePage: React.FC = () => {
           >
             Programează-te acum
           </Button>
-        </Container>
+        </Box>
       </Box>
     </Box>
   );
