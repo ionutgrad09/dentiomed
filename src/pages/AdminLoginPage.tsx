@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import {
   Box,
-  Container,
   Typography,
   TextField,
   Button,
   Card,
   Alert,
-  CircularProgress,
+  Stack,
 } from '@mui/material';
 import { Lock } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';

@@ -40,10 +40,10 @@ const AppointmentPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (selectedDate) {
+    if (selectedDate && workingHours.length > 0) {
       fetchAvailableSlots(format(selectedDate, 'yyyy-MM-dd'));
     }
-  }, [selectedDate]);
+  }, [selectedDate, workingHours]);
 
   const fetchWorkingHours = async () => {
     const { data } = await supabase
