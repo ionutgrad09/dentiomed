@@ -1,4 +1,4 @@
-import { Handler, schedule } from '@netlify/functions';
+import { Handler } from '@netlify/functions';
 import { createClient } from '@supabase/supabase-js';
 
 // Folosim variabilele FĂRĂ prefix VITE_ pentru Netlify Functions
